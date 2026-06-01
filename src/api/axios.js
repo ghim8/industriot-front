@@ -1,0 +1,30 @@
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: '/api',  // ← Nginx proxy vers Laravel
+  timeout: 8000,
+});
+
+api.interceptors.request.use(config => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  // user_id supprimé — le middleware tenant gère le filtrage
+  return config;
+});
+
+api.interceptors.response.use(
+  response => response,
+  error => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('lastActivity');
+      window.location.href = '/';
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default api;
