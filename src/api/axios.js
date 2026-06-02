@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api',  // ← Nginx proxy vers Laravel
-  timeout: 8000,
+  baseURL: process.env.REACT_APP_API_URL || '/api',
+  timeout: 15000,
 });
 
 api.interceptors.request.use(config => {
