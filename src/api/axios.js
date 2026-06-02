@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+// En production (Vercel) → Render
+// En local → Nginx local
+const baseURL = process.env.REACT_APP_API_URL || '/api';
+
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || '/api',
+  baseURL,
   timeout: 15000,
 });
 
@@ -10,7 +14,6 @@ api.interceptors.request.use(config => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  // user_id supprimé — le middleware tenant gère le filtrage
   return config;
 });
 
